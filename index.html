@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<!--
+  INDEX.HTML — A "Planta da Casa" do TaskQuest
+  =============================================
+  
+  ESTRUTURA HTML EXPLICADA:
+  
+  <head> = Cabeça (não visível): configurações, links de estilo, metadados
+  <body> = Corpo (visível): tudo que o usuário vê
+  
+  ATRIBUTOS ESPECIAIS USADOS AQUI:
+  - id="..."        → Identificador único, usado pelo JavaScript (getElementById)
+  - class="..."     → Classe CSS, usada para estilizar (pode repetir)
+  - data-*="..."    → Dados customizados, usados pelo JavaScript (dataset)
+  - aria-*="..."    → Acessibilidade para leitores de tela
+  - role="..."      → Papel semântico do elemento
+-->
+<head>
+  <meta charset="UTF-8">
+  <!-- Viewport: essencial para responsividade no mobile -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO e descrição -->
+  <meta name="description" content="TaskQuest — Gerencie tarefas com gamificação, XP e recompensas. Seja mais produtivo de forma divertida!">
+  <meta name="theme-color" content="#6c63ff">
+
+  <!-- Título da aba do navegador -->
+  <title>TaskQuest — Conquiste sua Rotina</title>
+
+  <!-- Link para o manifest PWA (necessário para instalação) -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Ícone para iOS (Apple não usa o manifest) -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Fontes do Google Fonts: Syne (display) + DM Sans (corpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Nosso CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       ESTRUTURA PRINCIPAL DO APP
+       ══════════════════════════════════════════════════════ -->
+  <div class="app-wrapper">
+
+    <!-- ── HEADER ──────────────────────────────────────── -->
+    <header class="app-header">
+      <div class="app-logo">
+        <div class="logo-icon" aria-hidden="true">⚡</div>
+        <div>
+          <div class="logo-text">TaskQuest</div>
+          <div class="logo-tagline">Conquiste sua rotina</div>
+        </div>
+      </div>
+
+      <!-- Botão de alternar tema (dark/light) -->
+      <button id="theme-toggle" aria-label="Alternar tema">🌙</button>
+    </header>
+
+    <!-- ── CARD DE PERFIL: XP E NÍVEL ───────────────────── -->
+    <!--
+      Este card mostra:
+      - Nível atual do usuário (título + ícone)
+      - Total de XP acumulado
+      - Barra de progresso para o próximo nível
+      - Quantidade de tarefas concluídas
+      
+      O JavaScript vai preencher esses elementos com os dados reais.
+      Por isso usamos IDs específicos (profile-xp, profile-level-title, etc.)
+    -->
+    <section aria-label="Perfil e nível">
+      <div class="profile-card">
+        <div class="profile-top">
+          <!-- Título do nível atual -->
+          <div class="profile-level-badge">
+            <span id="profile-level-num">Nível 1</span>
+            <span id="profile-level-title">🌱 Iniciante</span>
+          </div>
+
+          <!-- Total de XP -->
+          <div class="profile-xp-display">
+            <div id="profile-xp">0 XP</div>
+          </div>
+        </div>
+
+        <!-- Barra de progresso de XP -->
+        <div class="xp-bar-wrapper">
+          <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div class="xp-bar-fill" id="xp-progress-bar" style="width: 0%"></div>
+          </div>
+          <p id="xp-progress-label">0 / 100 XP para Nível 2</p>
+        </div>
+
+        <p id="profile-completed">0 tarefas concluídas</p>
+      </div>
+    </section>
+
+    <!-- ── FORMULÁRIO: ADICIONAR/EDITAR TAREFA ───────────── -->
+    <!--
+      FORMULÁRIO HTML:
+      - <form> agrupa os campos de entrada
+      - action="" e method="" não são usados (o JS intercepta com preventDefault)
+      - novalidate desativa a validação padrão do HTML (usamos a nossa própria)
+    -->
+    <section aria-label="Adicionar tarefa">
+      <div class="form-card">
+        <h2 class="section-title">📋 Nova Tarefa</h2>
+
+        <form id="task-form" novalidate>
+
+          <!-- Campo: Título da tarefa -->
+          <div class="form-group" style="margin-bottom: .75rem">
+            <label class="form-label" for="task-title">Título</label>
+            <input
+              type="text"
+              id="task-title"
+              class="form-input"
+              placeholder="Ex: Estudar lógica de programação..."
+              maxlength="100"
+              autocomplete="off"
+            >
+          </div>
+
+          <!-- Campos: Prioridade e Prazo lado a lado -->
+          <div class="form-row two-cols" style="margin-bottom: .75rem">
+
+            <!-- Campo: Prioridade -->
+            <div class="form-group">
+              <label class="form-label" for="task-priority">Prioridade</label>
+              <div class="select-wrapper">
+                <select id="task-priority" class="form-select">
+                  <option value="baixa">🟢 Baixa (+10 XP)</option>
+                  <option value="media" selected>🟡 Média (+25 XP)</option>
+                  <option value="alta">🟠 Alta (+50 XP)</option>
+                  <option value="urgente">🔴 Urgente (+100 XP)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Campo: Prazo -->
+            <div class="form-group">
+              <label class="form-label" for="task-due-date">Prazo (opcional)</label>
+              <input
+                type="date"
+                id="task-due-date"
+                class="form-input"
+              >
+            </div>
+
+          </div>
+
+          <!-- Botão de submeter -->
+          <button type="submit" id="form-submit-btn" class="btn-primary">
+            + Adicionar Tarefa
+          </button>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ── FILTROS DE TAREFAS ────────────────────────────── -->
+    <!--
+      Os botões de filtro têm data-filter="..." que o JavaScript lê
+      para saber qual filtro aplicar.
+      
+      O botão "todas" começa com a classe "active" (estilo visual diferente).
+    -->
+    <section aria-label="Filtros">
+      <div id="filter-buttons" class="filter-bar" role="group" aria-label="Filtrar tarefas">
+        <button class="filter-btn active" data-filter="todas">Todas</button>
+        <button class="filter-btn" data-filter="ativas">Ativas</button>
+        <button class="filter-btn" data-filter="concluidas">Concluídas</button>
+        <button class="filter-btn" data-filter="urgente">🔴 Urgente</button>
+        <button class="filter-btn" data-filter="alta">🟠 Alta</button>
+        <button class="filter-btn" data-filter="atrasadas">⚠️ Atrasadas</button>
+      </div>
+    </section>
+
+    <!-- ── LISTA DE TAREFAS ──────────────────────────────── -->
+    <!--
+      Esta div começa vazia. O JavaScript preenche ela dinamicamente
+      com os cards de tarefas ao chamar renderTasks().
+      
+      aria-live="polite" avisa leitores de tela quando o conteúdo muda.
+    -->
+    <section aria-label="Lista de tarefas">
+      <div id="tasks-list" aria-live="polite">
+        <!-- Cards de tarefas são inseridos aqui pelo JavaScript -->
+      </div>
+    </section>
+
+    <!-- ── PROGRESSO SEMANAL ─────────────────────────────── -->
+    <!--
+      Mostra quanto da semana já foi concluído.
+      A barra de progresso cresce conforme as tarefas são marcadas.
+    -->
+    <section aria-label="Progresso semanal">
+      <div class="progress-card">
+        <h2 class="section-title">📊 Progresso da Semana</h2>
+        <div class="progress-header">
+          <span id="weekly-count">0/0 tarefas</span>
+          <span id="weekly-percentage">0%</span>
+        </div>
+        <div class="weekly-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+          <div class="weekly-bar-fill" id="weekly-progress-bar" style="width: 0%"></div>
+        </div>
+
+        <!-- Botão para abrir o histórico de tarefas concluídas -->
+        <button id="open-history-btn" class="btn-outline">
+          📜 Ver Histórico de Tarefas
+        </button>
+      </div>
+    </section>
+
+    <!-- ── RECOMPENSA SEMANAL ─────────────────────────────── -->
+    <!--
+      Sistema de "mimos":
+      - Se não há recompensa: mostra formulário para cadastrar
+      - Se há recompensa: mostra ela (bloqueada ou desbloqueada)
+      
+      O JavaScript gerencia qual estado mostrar via renderWeeklyReward().
+    -->
+    <section aria-label="Recompensa semanal">
+      <div class="reward-card" id="reward-section">
+        <h2 class="section-title">🎁 Mimo da Semana</h2>
+
+        <!-- Exibição da recompensa (preenchido pelo JS) -->
+        <div id="reward-display"></div>
+
+        <!-- Formulário para cadastrar recompensa (mostrado se não há nenhuma) -->
+        <div id="reward-input" style="display: flex; gap: .5rem; margin-top: .75rem">
+          <input
+            type="text"
+            id="reward-text-input"
+            class="form-input"
+            placeholder="Ex: Pizza, série favorita, dia de folga..."
+            maxlength="80"
+          >
+          <button id="save-reward-btn" class="btn-secondary">Salvar</button>
+        </div>
+
+        <!-- Botão para limpar recompensa (só aparece quando há uma cadastrada) -->
+        <div style="text-align: right; margin-top: .5rem">
+          <button id="clear-reward-btn" class="btn-ghost-sm">remover mimo</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <!-- fim .app-wrapper -->
+
+  <!-- ══════════════════════════════════════════════════════
+       MODAL: HISTÓRICO DE TAREFAS CONCLUÍDAS
+       ══════════════════════════════════════════════════════
+  
+  O modal fica oculto (sem classe "open") e aparece quando
+  o usuário clica em "Ver Histórico".
+  
+  aria-modal="true" e aria-hidden="true" são para acessibilidade.
+  -->
+  <div id="history-modal" class="modal-backdrop" aria-modal="true" aria-hidden="true" role="dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📜 Histórico de Conquistas</h2>
+        <button id="close-history-btn" class="modal-close-btn" aria-label="Fechar histórico">✕</button>
+      </div>
+      <!-- Lista do histórico preenchida pelo JS -->
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       CONTAINER DE NOTIFICAÇÕES TOAST
+       ══════════════════════════════════════════════════════
+  
+  As notificações toast são mensagens temporárias que aparecem
+  na parte inferior da tela.
+  
+  O JavaScript cria e adiciona elementos aqui dinamicamente
+  através da função showToast().
+  
+  aria-live="assertive" faz leitores de tela anunciarem imediatamente.
+  -->
+  <div id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- ══════════════════════════════════════════════════════
+       SCRIPTS JAVASCRIPT
+       ══════════════════════════════════════════════════════
+  
+  IMPORTANTE: A ORDEM importa!
+  O JavaScript é executado na ordem em que é carregado.
+  
+  - storage.js primeiro: define as funções de armazenamento
+  - gamification.js segundo: usa funções do storage (getProfile, etc.)
+  - tasks.js terceiro: usa funções do storage E da gamification
+  - app.js por último: usa TUDO dos outros arquivos
+  
+  Pensa como montar um sanduíche:
+  pão (storage) → recheio base (gamification) → recheio principal (tasks) → pão de cima (app)
+  -->
+  <script src="js/storage.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
